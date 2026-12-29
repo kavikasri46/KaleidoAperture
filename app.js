@@ -51,6 +51,12 @@
     startGame();
   });
 
+  document.getElementById('btn-play-l3').addEventListener('click', () => {
+    currentLevel = 3;
+    switchScreen('hud');
+    startGame();
+  });
+
   document.querySelectorAll('[data-launch]').forEach((btn) => {
     btn.addEventListener('click', () => {
       switchScreen('hud');
@@ -230,18 +236,21 @@
   function spawnShard() {
     const size = 18 + Math.random() * 14;
     const type = SILHOUETTE_TYPES[Math.floor(Math.random() * SILHOUETTE_TYPES.length)];
-    const laneOffset = currentLevel === 2 ? (Math.random() < 0.5 ? -0.25 : 0.25) * canvas.width : 0;
-    const x = Math.max(size + 20, Math.min(canvas.width - size - 20, canvas.width * 0.5 + laneOffset + (Math.random() - 0.5) * (canvas.width * 0.45)));
+    let laneOffset = 0;
+    if (currentLevel === 2) laneOffset = (Math.random() < 0.5 ? -0.25 : 0.25) * canvas.width;
+    else if (currentLevel === 3) laneOffset = ([-0.32, 0, 0.32][Math.floor(Math.random() * 3)]) * canvas.width;
+    const speedMult = currentLevel === 3 ? 2.6 : currentLevel === 2 ? 1.8 : 0.8;
+    const x = Math.max(size + 20, Math.min(canvas.width - size - 20, canvas.width * 0.5 + laneOffset + (Math.random() - 0.5) * (canvas.width * 0.35)));
     shards.push({
       x,
       y: size + 20 + Math.random() * (canvas.height - size * 2 - 90),
-      vx: (Math.random() - 0.5) * (currentLevel === 2 ? 1.8 : 0.8),
-      vy: (Math.random() - 0.5) * (currentLevel === 2 ? 1.4 : 0.6),
+      vx: (Math.random() - 0.5) * speedMult,
+      vy: (Math.random() - 0.5) * speedMult * 0.85,
       size,
       type,
       color: JEWEL_COLORS[Math.floor(Math.random() * JEWEL_COLORS.length)],
       life: 1,
-      decay: (currentLevel === 2 ? 0.0045 : 0.0028) + wave * 0.0008,
+      decay: (currentLevel === 3 ? 0.0058 : currentLevel === 2 ? 0.0045 : 0.0028) + wave * 0.0008,
       rot: Math.random() * Math.PI * 2,
     });
   }
@@ -299,10 +308,12 @@
 
   function endGame(victory) {
     gameRunning = false;
+    const levelNames = { 1: 'First Light', 2: 'Fractured Symmetry', 3: 'Eternal Prism' };
     const title = victory ? `LEVEL ${currentLevel} COMPLETE!` : 'PRISM SHATTERED';
     const msg = victory
-      ? `You mastered ${currentLevel === 1 ? 'First Light' : 'Fractured Symmetry'} with ${score.toLocaleString()} points!`
+      ? `You mastered ${levelNames[currentLevel]} with ${score.toLocaleString()} points!`
       : `Light faded or crystal destabilized. Final Score: ${score.toLocaleString()}`;
+    const btnText = victory && currentLevel < 3 ? `NEXT: LEVEL ${currentLevel + 1}` : 'PLAY AGAIN';
     openModal(
       title,
       `
@@ -310,12 +321,12 @@
       <div class="lb-row"><span>Level</span><strong>${currentLevel}</strong></div>
       <div class="lb-row"><span>Final Score</span><strong>${score.toLocaleString()}</strong></div>
       <div class="lb-row"><span>Focus Quality</span><strong>${Math.round(focusQuality)}%</strong></div>
-      <button class="arcade-btn btn-primary btn-sm" id="btn-modal-action">${victory && currentLevel === 1 ? 'NEXT: LEVEL 2' : 'PLAY AGAIN'}</button>
+      <button class="arcade-btn btn-primary btn-sm" id="btn-modal-action">${btnText}</button>
       `
     );
     document.getElementById('btn-modal-action').addEventListener('click', () => {
       closeModal();
-      if (victory && currentLevel === 1) currentLevel = 2;
+      if (victory && currentLevel < 3) currentLevel += 1;
       startGame();
     });
   }
@@ -379,9 +390,11 @@
     if (keysHeld['KeyQ'] || keysHeld['TiltLeft']) beamAngle = Math.max(-0.35, beamAngle - 0.018 * dt);
     if (keysHeld['KeyE'] || keysHeld['TiltRight']) beamAngle = Math.min(0.35, beamAngle + 0.018 * dt);
 
-    // Subtle disturbance in Level 2
+    // Subtle disturbance in Level 2, stronger in Level 3
     if (currentLevel === 2) {
       beamAngle += Math.sin(performance.now() * 0.0025) * 0.0018 * dt;
+    } else if (currentLevel === 3) {
+      beamAngle += Math.sin(performance.now() * 0.0038) * 0.0032 * dt;
     }
 
     // 2D crystal gravity along tilting beam (delta-time normalized)
@@ -457,7 +470,11 @@
     ctx.restore();
 
     const step = (Math.PI * 2) / symmetryFolds;
-    const axisDrift = currentLevel === 2 ? Math.sin(performance.now() * 0.0015) * 0.18 : 0;
+    const axisDrift = currentLevel === 3
+      ? Math.sin(performance.now() * 0.0028) * 0.32
+      : currentLevel === 2
+        ? Math.sin(performance.now() * 0.0015) * 0.18
+        : 0;
     for (let i = 0; i < symmetryFolds; i++) {
       const a = currentAngle + i * step + (i % 2 === 0 ? axisDrift : -axisDrift);
       const bx = cx + Math.cos(a) * currentRadius;
@@ -522,7 +539,8 @@
       }
 
       // Dynamic light-fading
-      lightEnergy = Math.max(0, lightEnergy - (currentLevel === 2 ? 0.045 : 0.025) * dt);
+      const fadeRate = currentLevel === 3 ? 0.062 : currentLevel === 2 ? 0.045 : 0.025;
+      lightEnergy = Math.max(0, lightEnergy - fadeRate * dt);
       if (lightEnergy <= 0) {
         updateHud();
         endGame(false);
@@ -557,7 +575,7 @@
 
       drawBeamAndCrystal(dt);
 
-      const targetGoal = currentLevel === 1 ? 3000 : 6000;
+      const targetGoal = currentLevel === 3 ? 10000 : currentLevel === 2 ? 6000 : 3000;
       if (score >= targetGoal) {
         playTone(740, 0.18);
         endGame(true);
