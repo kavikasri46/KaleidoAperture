@@ -152,6 +152,7 @@
   let shards = [];
   let particles = [];
   let lastSpawn = 0;
+  let lastFrameTime = 0;
   let animId = null;
 
   // Tilting Beam & Fragile Crystal Payload Physics
@@ -353,19 +354,19 @@
     animId = requestAnimationFrame(loop);
   }
 
-  function drawBeamAndCrystal() {
-    if (keysHeld['KeyQ'] || keysHeld['TiltLeft']) beamAngle = Math.max(-0.35, beamAngle - 0.018);
-    if (keysHeld['KeyE'] || keysHeld['TiltRight']) beamAngle = Math.min(0.35, beamAngle + 0.018);
+  function drawBeamAndCrystal(dt = 1) {
+    if (keysHeld['KeyQ'] || keysHeld['TiltLeft']) beamAngle = Math.max(-0.35, beamAngle - 0.018 * dt);
+    if (keysHeld['KeyE'] || keysHeld['TiltRight']) beamAngle = Math.min(0.35, beamAngle + 0.018 * dt);
 
     // Subtle disturbance in Level 2
     if (currentLevel === 2) {
-      beamAngle += Math.sin(performance.now() * 0.0025) * 0.0018;
+      beamAngle += Math.sin(performance.now() * 0.0025) * 0.0018 * dt;
     }
 
-    // 2D crystal gravity along tilting beam
-    crystalVx += Math.sin(beamAngle) * 0.0035;
-    crystalVx *= 0.96;
-    crystalX += crystalVx;
+    // 2D crystal gravity along tilting beam (delta-time normalized)
+    crystalVx += Math.sin(beamAngle) * 0.0035 * dt;
+    crystalVx *= Math.pow(0.96, dt);
+    crystalX += crystalVx * dt;
 
     if (Math.abs(crystalX) > 1.05) {
       playTone(140, 0.2, 'sawtooth');
@@ -481,6 +482,9 @@
 
   function loop(ts) {
     if (!gameRunning) return;
+    const dt = lastFrameTime ? Math.min((ts - lastFrameTime) / 16.6667, 2.5) : 1;
+    lastFrameTime = ts;
+
     if (!paused) {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
 
@@ -492,20 +496,22 @@
       }
 
       // Dynamic light-fading
-      lightEnergy = Math.max(0, lightEnergy - (currentLevel === 2 ? 0.045 : 0.025));
+      lightEnergy = Math.max(0, lightEnergy - (currentLevel === 2 ? 0.045 : 0.025) * dt);
       if (lightEnergy <= 0) {
         updateHud();
         endGame(false);
         return;
       }
 
-      // Draw silhouettes
+      // Draw silhouettes with arena-bounds reflection
       for (let i = shards.length - 1; i >= 0; i--) {
         const s = shards[i];
-        s.x += s.vx;
-        s.y += s.vy;
-        s.life -= s.decay;
-        s.rot += 0.015;
+        s.x += s.vx * dt;
+        s.y += s.vy * dt;
+        if (s.x < s.size || s.x > canvas.width - s.size) s.vx *= -1;
+        if (s.y < s.size || s.y > canvas.height - s.size - 60) s.vy *= -1;
+        s.life -= s.decay * dt;
+        s.rot += 0.015 * dt;
 
         if (s.life <= 0) {
           shards.splice(i, 1);
@@ -523,7 +529,7 @@
         drawSilhouette(s);
       }
 
-      drawBeamAndCrystal();
+      drawBeamAndCrystal(dt);
 
       const targetGoal = currentLevel === 1 ? 3000 : 6000;
       if (score >= targetGoal) {
@@ -610,6 +616,10 @@
     if (e.code === 'Space' && document.getElementById('screen-hud').classList.contains('active')) {
       e.preventDefault();
       triggerPrismBurst();
+    } else if (e.code === 'Escape' && gameRunning) {
+      paused = !paused;
+      document.getElementById('btn-pause').textContent = paused ? 'RESUME' : 'PAUSE';
+      setFeed(paused ? 'PAUSED' : 'RESUMED');
     }
   });
   window.addEventListener('keyup', (e) => {
