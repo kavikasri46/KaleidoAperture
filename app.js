@@ -489,17 +489,18 @@
     ctx.restore();
   }
 
-  function drawSymmetryAperture() {
+  function drawSymmetryAperture(dt = 1) {
     const cx = canvas.width * 0.5;
     const cy = canvas.height * 0.5;
 
-    // Smoothly interpolate radius and shortest-path angle
-    currentRadius += (targetRadius - currentRadius) * 0.14;
+    // Frame-rate-independent lerp & shortest-path angle
+    const lerpFactor = 1 - Math.pow(0.86, dt);
+    currentRadius += (targetRadius - currentRadius) * lerpFactor;
     let angleDiff = targetAngle - currentAngle;
     while (angleDiff > Math.PI) angleDiff -= Math.PI * 2;
     while (angleDiff < -Math.PI) angleDiff += Math.PI * 2;
-    currentAngle += angleDiff * 0.14;
-    if (!mouseFollow) currentAngle += 0.012;
+    currentAngle += angleDiff * lerpFactor;
+    if (!mouseFollow) currentAngle += 0.012 * dt;
 
     // Iris Focus Quality (optimal ring ~95px)
     const optimalR = Math.min(canvas.width, canvas.height) * 0.24;
@@ -577,7 +578,7 @@
     if (!paused) {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-      drawSymmetryAperture();
+      drawSymmetryAperture(dt);
 
       if (ts - lastSpawn > Math.max(420, 1100 - wave * 90)) {
         spawnShard();
@@ -631,9 +632,9 @@
       // Draw particles
       for (let i = particles.length - 1; i >= 0; i--) {
         const p = particles[i];
-        p.x += p.vx;
-        p.y += p.vy;
-        p.alpha -= 0.03;
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.alpha -= 0.03 * dt;
         if (p.alpha <= 0) {
           particles.splice(i, 1);
           continue;
@@ -644,6 +645,8 @@
         ctx.fillRect(p.x, p.y, 4, 4);
         ctx.restore();
       }
+
+      updateHud();
 
       // Draw floating score & bonus popups
       for (let i = popups.length - 1; i >= 0; i--) {
