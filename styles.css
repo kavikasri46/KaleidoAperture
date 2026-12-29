@@ -428,6 +428,12 @@ body.scanlines::after {
   transform: translateY(1px) scale(0.985);
 }
 
+.arcade-btn:focus-visible,
+.nav-pill:focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: 2px;
+}
+
 .btn-lg {
   padding: 18px 24px;
   font-size: 1rem;
