@@ -546,12 +546,35 @@ body.scanlines::after {
   color: var(--amber);
 }
 
-/* Right Cards */
-.menu-cards {
+/* Right Cards — Sequential Level 1, 2, 3 */
+.menu-cards.level-sequence {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 16px;
+  grid-template-columns: 1fr;
+  gap: 14px;
 }
+
+.level-num {
+  font-family: var(--font-arcade);
+  font-size: 1.1rem;
+  font-weight: 800;
+  color: #fff;
+  padding: 4px 10px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+.diff-badge {
+  font-family: var(--font-arcade);
+  font-size: 0.68rem;
+  letter-spacing: 0.12em;
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+
+.diff-easy { background: rgba(0, 230, 118, 0.16); color: var(--emerald); border: 1px solid rgba(0, 230, 118, 0.4); }
+.diff-med { background: rgba(255, 171, 0, 0.16); color: var(--amber); border: 1px solid rgba(255, 171, 0, 0.4); }
+.diff-hard { background: rgba(255, 42, 95, 0.18); color: var(--ruby); border: 1px solid rgba(255, 42, 95, 0.45); }
 
 .glass-card {
   padding: 20px;

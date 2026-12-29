@@ -57,11 +57,20 @@
     startGame();
   });
 
-  document.querySelectorAll('[data-launch]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      switchScreen('hud');
-      startGame();
-    });
+  document.getElementById('btn-card-l1').addEventListener('click', () => {
+    currentLevel = 1;
+    switchScreen('hud');
+    startGame();
+  });
+  document.getElementById('btn-card-l2').addEventListener('click', () => {
+    currentLevel = 2;
+    switchScreen('hud');
+    startGame();
+  });
+  document.getElementById('btn-card-l3').addEventListener('click', () => {
+    currentLevel = 3;
+    switchScreen('hud');
+    startGame();
   });
 
   // Sound Toggle
