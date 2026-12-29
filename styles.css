@@ -228,6 +228,12 @@ body.scanlines::after {
   border-radius: 10px;
   border: 1px solid rgba(255, 255, 255, 0.16);
   transform: rotate(45deg);
+  transition: transform 0.35s ease, box-shadow 0.35s ease;
+}
+
+.brand:hover .brand-crest {
+  transform: rotate(225deg);
+  box-shadow: 0 0 18px rgba(0, 229, 255, 0.4);
 }
 
 .brand-crest span {
