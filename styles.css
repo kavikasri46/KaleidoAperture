@@ -576,6 +576,18 @@ body.scanlines::after {
 .diff-med { background: rgba(255, 171, 0, 0.16); color: var(--amber); border: 1px solid rgba(255, 171, 0, 0.4); }
 .diff-hard { background: rgba(255, 42, 95, 0.18); color: var(--ruby); border: 1px solid rgba(255, 42, 95, 0.45); }
 
+.level-card.locked {
+  opacity: 0.55;
+  filter: grayscale(0.5);
+}
+
+.arcade-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  transform: none;
+  filter: none;
+}
+
 .glass-card {
   padding: 20px;
   border-radius: 18px;

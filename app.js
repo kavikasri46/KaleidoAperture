@@ -57,6 +57,37 @@
     startGame();
   });
 
+  const STORAGE_KEY = 'kaleido_aperture_progress';
+  let progress = { unlocked: 1, completed: [] };
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    if (saved && typeof saved.unlocked === 'number') progress = saved;
+  } catch { /* ignore */ }
+
+  function saveProgress() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(progress)); } catch { /* ignore */ }
+  }
+
+  function syncLevelUI() {
+    [1, 2, 3].forEach((lvl) => {
+      const cardBtn = document.getElementById(`btn-card-l${lvl}`);
+      const card = cardBtn?.closest('.level-card');
+      const menuBtn = lvl === 2 ? document.getElementById('btn-play-l2') : lvl === 3 ? document.getElementById('btn-play-l3') : null;
+      const isUnlocked = lvl <= progress.unlocked;
+      const isCompleted = progress.completed.includes(lvl);
+
+      if (card) card.classList.toggle('locked', !isUnlocked);
+      if (cardBtn) {
+        cardBtn.disabled = !isUnlocked;
+        cardBtn.textContent = !isUnlocked ? `LOCKED (LVL ${lvl - 1})` : isCompleted ? `COMPLETED • REPLAY` : `PLAY LEVEL ${lvl}`;
+      }
+      if (menuBtn) {
+        menuBtn.disabled = !isUnlocked;
+      }
+    });
+  }
+  syncLevelUI();
+
   document.getElementById('btn-card-l1').addEventListener('click', () => {
     currentLevel = 1;
     switchScreen('hud');
@@ -317,6 +348,12 @@
 
   function endGame(victory) {
     gameRunning = false;
+    if (victory) {
+      if (!progress.completed.includes(currentLevel)) progress.completed.push(currentLevel);
+      if (currentLevel < 3 && progress.unlocked < currentLevel + 1) progress.unlocked = currentLevel + 1;
+      saveProgress();
+      syncLevelUI();
+    }
     const levelNames = { 1: 'First Light', 2: 'Fractured Symmetry', 3: 'Eternal Prism' };
     const title = victory ? `LEVEL ${currentLevel} COMPLETE!` : 'PRISM SHATTERED';
     const msg = victory
