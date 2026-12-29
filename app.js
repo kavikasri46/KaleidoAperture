@@ -356,25 +356,43 @@
       syncLevelUI();
     }
     const levelNames = { 1: 'First Light', 2: 'Fractured Symmetry', 3: 'Eternal Prism' };
+    const perfScore = (focusQuality * 0.6) + (lightEnergy * 0.4);
+    const rating = !victory ? 'F' : perfScore >= 85 ? 'S' : perfScore >= 70 ? 'A' : perfScore >= 55 ? 'B' : 'C';
     const title = victory ? `LEVEL ${currentLevel} COMPLETE!` : 'PRISM SHATTERED';
     const msg = victory
       ? `You mastered ${levelNames[currentLevel]} with ${score.toLocaleString()} points!`
       : `Light faded or crystal destabilized. Final Score: ${score.toLocaleString()}`;
-    const btnText = victory && currentLevel < 3 ? `NEXT: LEVEL ${currentLevel + 1}` : 'PLAY AGAIN';
+
     openModal(
       title,
       `
       <p>${msg}</p>
-      <div class="lb-row"><span>Level</span><strong>${currentLevel}</strong></div>
+      <div class="lb-row"><span>Level</span><strong>${currentLevel} • ${levelNames[currentLevel]}</strong></div>
+      <div class="lb-row"><span>Performance Rating</span><strong>RANK ${rating}</strong></div>
       <div class="lb-row"><span>Final Score</span><strong>${score.toLocaleString()}</strong></div>
-      <div class="lb-row"><span>Focus Quality</span><strong>${Math.round(focusQuality)}%</strong></div>
-      <button class="arcade-btn btn-primary btn-sm" id="btn-modal-action">${btnText}</button>
+      <div class="lb-row"><span>Focus Accuracy</span><strong>${Math.round(focusQuality)}%</strong></div>
+      <div class="menu-row">
+        ${victory && currentLevel < 3 ? `<button class="arcade-btn btn-primary btn-sm" id="btn-modal-next">NEXT: LEVEL ${currentLevel + 1}</button>` : ''}
+        <button class="arcade-btn btn-sapphire btn-sm" id="btn-modal-replay">REPLAY</button>
+        <button class="arcade-btn btn-amethyst btn-sm" id="btn-modal-menu">MAIN MENU</button>
+      </div>
       `
     );
-    document.getElementById('btn-modal-action').addEventListener('click', () => {
+    const nextBtn = document.getElementById('btn-modal-next');
+    if (nextBtn) {
+      nextBtn.addEventListener('click', () => {
+        closeModal();
+        currentLevel += 1;
+        startGame();
+      });
+    }
+    document.getElementById('btn-modal-replay').addEventListener('click', () => {
       closeModal();
-      if (victory && currentLevel < 3) currentLevel += 1;
       startGame();
+    });
+    document.getElementById('btn-modal-menu').addEventListener('click', () => {
+      closeModal();
+      switchScreen('menu');
     });
   }
 
