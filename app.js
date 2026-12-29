@@ -151,6 +151,8 @@
   let wave = 1;
   let shards = [];
   let particles = [];
+  let popups = [];
+  const unlockedAchievements = new Set();
   let lastSpawn = 0;
   let lastFrameTime = 0;
   let animId = null;
@@ -333,6 +335,25 @@
     }
   }
 
+  function spawnPopup(x, y, text, color = '#00e5ff') {
+    popups.push({ x, y, text, color, alpha: 1, vy: -1.1 });
+  }
+
+  function checkAchievements() {
+    if (score >= 100 && !unlockedAchievements.has('first')) {
+      unlockedAchievements.add('first');
+      setFeed('ACHIEVEMENT UNLOCKED: FIRST SHATTER');
+    } else if (combo >= 10 && !unlockedAchievements.has('combo10')) {
+      unlockedAchievements.add('combo10');
+      setFeed('ACHIEVEMENT UNLOCKED: PRISM CHAIN x10!');
+      playTone(880, 0.14);
+    } else if (score >= 2000 && !unlockedAchievements.has('master')) {
+      unlockedAchievements.add('master');
+      setFeed('ACHIEVEMENT UNLOCKED: CATHEDRAL ARCHON!');
+      playTone(960, 0.16);
+    }
+  }
+
   function startGame() {
     resizeCanvas();
     score = 0;
@@ -469,12 +490,17 @@
         if (Math.hypot(bx - s.x, by - s.y) <= s.size + 14) {
           burstParticles(s.x, s.y, s.color);
           shards.splice(j, 1);
-          score += 100 * combo;
+          const isPerfect = focusQuality >= 85;
+          const gained = (isPerfect ? 150 : 100) * combo;
+          score += gained;
           combo = Math.min(32, combo + 1);
+          lightEnergy = Math.min(100, lightEnergy + (isPerfect ? 6 : 3));
           wave = 1 + Math.floor(score / 2500);
+          spawnPopup(s.x, s.y - 10, isPerfect ? `PERFECT! +${gained}` : `+${gained}`, isPerfect ? '#00e676' : s.color);
+          checkAchievements();
           updateHud();
           playTone(440 + combo * 24, 0.06);
-          setFeed(`APERTURE CATCH • COMBO x${combo}`);
+          setFeed(isPerfect ? `PERFECT FOCUS • +${gained} (x${combo})` : `APERTURE CATCH • COMBO x${combo}`);
         }
       }
     }
@@ -552,6 +578,26 @@
         ctx.globalAlpha = p.alpha;
         ctx.fillStyle = p.color;
         ctx.fillRect(p.x, p.y, 4, 4);
+        ctx.restore();
+      }
+
+      // Draw floating score & bonus popups
+      for (let i = popups.length - 1; i >= 0; i--) {
+        const pop = popups[i];
+        pop.y += pop.vy * dt;
+        pop.alpha -= 0.022 * dt;
+        if (pop.alpha <= 0) {
+          popups.splice(i, 1);
+          continue;
+        }
+        ctx.save();
+        ctx.globalAlpha = pop.alpha;
+        ctx.font = '700 13px Orbitron, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillStyle = pop.color;
+        ctx.shadowColor = pop.color;
+        ctx.shadowBlur = 10;
+        ctx.fillText(pop.text, pop.x, pop.y);
         ctx.restore();
       }
     }
