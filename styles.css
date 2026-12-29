@@ -935,3 +935,11 @@ body.scanlines::after {
     height: 340px;
   }
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .light-beam,
+  .btn-shine,
+  .glow-border-prism::before {
+    animation: none;
+  }
+}
