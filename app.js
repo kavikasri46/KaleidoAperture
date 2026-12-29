@@ -432,21 +432,32 @@
     animId = requestAnimationFrame(loop);
   }
 
-  function drawBeamAndCrystal(dt = 1) {
-    if (keysHeld['KeyQ'] || keysHeld['TiltLeft']) beamAngle = Math.max(-0.35, beamAngle - 0.018 * dt);
-    if (keysHeld['KeyE'] || keysHeld['TiltRight']) beamAngle = Math.min(0.35, beamAngle + 0.018 * dt);
+  let beamAngularVel = 0;
 
-    // Subtle disturbance in Level 2, stronger in Level 3
+  function drawBeamAndCrystal(dt = 1) {
+    const tiltInput = (keysHeld['KeyE'] || keysHeld['TiltRight'] ? 1 : 0) - (keysHeld['KeyQ'] || keysHeld['TiltLeft'] ? 1 : 0);
+    beamAngularVel += tiltInput * 0.0045 * dt;
+    // Gentle self-centering torque when no input
+    if (tiltInput === 0) beamAngularVel -= beamAngle * 0.015 * dt;
+
+    // Level-based environmental disturbance
     if (currentLevel === 2) {
-      beamAngle += Math.sin(performance.now() * 0.0025) * 0.0018 * dt;
+      beamAngularVel += Math.sin(performance.now() * 0.0025) * 0.0008 * dt;
     } else if (currentLevel === 3) {
-      beamAngle += Math.sin(performance.now() * 0.0038) * 0.0032 * dt;
+      beamAngularVel += Math.sin(performance.now() * 0.0038) * 0.0014 * dt;
     }
 
-    // 2D crystal gravity along tilting beam (delta-time normalized)
-    crystalVx += Math.sin(beamAngle) * 0.0035 * dt;
-    crystalVx *= Math.pow(0.96, dt);
-    crystalX += crystalVx * dt;
+    beamAngularVel *= Math.pow(0.86, dt);
+    beamAngle = Math.max(-0.38, Math.min(0.38, beamAngle + beamAngularVel * dt));
+
+    // Sub-stepped 2D crystal gravity along tilting beam
+    const subSteps = 2;
+    const subDt = dt / subSteps;
+    for (let s = 0; s < subSteps; s++) {
+      crystalVx += Math.sin(beamAngle) * 0.0038 * subDt;
+      crystalVx *= Math.pow(0.965, subDt);
+      crystalX += crystalVx * subDt;
+    }
 
     if (Math.abs(crystalX) > 1.05) {
       playTone(140, 0.2, 'sawtooth');
