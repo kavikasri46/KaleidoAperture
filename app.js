@@ -570,6 +570,62 @@
     }
   }
 
+  let obstacleAngle = 0;
+  let obstacleCooldown = 0;
+
+  function drawPrismObstacles(dt = 1) {
+    if (currentLevel !== 3) return;
+    obstacleAngle += 0.022 * dt;
+    if (obstacleCooldown > 0) obstacleCooldown = Math.max(0, obstacleCooldown - dt);
+
+    const cx = canvas.width * 0.5;
+    const cy = canvas.height * 0.5;
+    const orbitR = Math.min(cx, cy) * 0.52;
+
+    for (let k = 0; k < 3; k++) {
+      const a = obstacleAngle + (k * Math.PI * 2) / 3;
+      const ox = cx + Math.cos(a) * orbitR;
+      const oy = cy + Math.sin(a) * orbitR;
+
+      ctx.save();
+      ctx.translate(ox, oy);
+      ctx.rotate(-obstacleAngle * 2);
+      ctx.fillStyle = 'rgba(255, 42, 95, 0.85)';
+      ctx.shadowColor = '#ff2a5f';
+      ctx.shadowBlur = 16;
+      ctx.beginPath();
+      ctx.moveTo(0, -14);
+      ctx.lineTo(12, 10);
+      ctx.lineTo(-12, 10);
+      ctx.closePath();
+      ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = '#090b12';
+      ctx.stroke();
+      ctx.restore();
+
+      // Check collision with symmetric aperture blades
+      if (obstacleCooldown <= 0) {
+        const step = (Math.PI * 2) / symmetryFolds;
+        const axisDrift = Math.sin(performance.now() * 0.0028) * 0.32;
+        for (let i = 0; i < symmetryFolds; i++) {
+          const ba = currentAngle + i * step + (i % 2 === 0 ? axisDrift : -axisDrift);
+          const bx = cx + Math.cos(ba) * currentRadius;
+          const by = cy + Math.sin(ba) * currentRadius;
+          if (Math.hypot(bx - ox, by - oy) < 22) {
+            obstacleCooldown = 35;
+            combo = 1;
+            lightEnergy = Math.max(0, lightEnergy - 10);
+            spawnPopup(ox, oy - 12, 'HAZARD! -10%', '#ff2a5f');
+            playTone(150, 0.14, 'sawtooth');
+            setFeed('PRISM OBSTACLE HIT • COMBO RESET');
+            break;
+          }
+        }
+      }
+    }
+  }
+
   function loop(ts) {
     if (!gameRunning) return;
     const dt = lastFrameTime ? Math.min((ts - lastFrameTime) / 16.6667, 2.5) : 1;
@@ -579,6 +635,7 @@
       ctx.clearRect(0, 0, canvas.width, canvas.height);
 
       drawSymmetryAperture(dt);
+      drawPrismObstacles(dt);
 
       if (ts - lastSpawn > Math.max(420, 1100 - wave * 90)) {
         spawnShard();
