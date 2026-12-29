@@ -198,6 +198,7 @@
   let shards = [];
   let particles = [];
   let popups = [];
+  let shockwaves = [];
   const unlockedAchievements = new Set();
   let lastSpawn = 0;
   let lastFrameTime = 0;
@@ -378,6 +379,7 @@
   }
 
   function burstParticles(x, y, color) {
+    shockwaves.push({ x, y, r: 8, maxR: 46, color, alpha: 0.9 });
     for (let i = 0; i < 12; i++) {
       const angle = (Math.PI * 2 * i) / 12;
       const speed = 1.5 + Math.random() * 3;
@@ -573,7 +575,28 @@
           wave = 1 + Math.floor(score / 2500);
           spawnPopup(s.x, s.y - 10, isPerfect ? `PERFECT! +${gained}` : `+${gained}`, isPerfect ? '#00e676' : s.color);
           checkAchievements();
-          updateHud();
+          // Draw expanding capture shockwaves
+      for (let i = shockwaves.length - 1; i >= 0; i--) {
+        const sw = shockwaves[i];
+        sw.r += 2.2 * dt;
+        sw.alpha -= 0.045 * dt;
+        if (sw.alpha <= 0 || sw.r >= sw.maxR) {
+          shockwaves.splice(i, 1);
+          continue;
+        }
+        ctx.save();
+        ctx.globalAlpha = sw.alpha;
+        ctx.strokeStyle = sw.color;
+        ctx.shadowColor = sw.color;
+        ctx.shadowBlur = 12;
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.arc(sw.x, sw.y, sw.r, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      updateHud();
           playTone(440 + combo * 24, 0.06);
           setFeed(isPerfect ? `PERFECT FOCUS • +${gained} (x${combo})` : `APERTURE CATCH • COMBO x${combo}`);
         }
@@ -657,7 +680,28 @@
       const fadeRate = currentLevel === 3 ? 0.062 : currentLevel === 2 ? 0.045 : 0.025;
       lightEnergy = Math.max(0, lightEnergy - fadeRate * dt);
       if (lightEnergy <= 0) {
-        updateHud();
+        // Draw expanding capture shockwaves
+      for (let i = shockwaves.length - 1; i >= 0; i--) {
+        const sw = shockwaves[i];
+        sw.r += 2.2 * dt;
+        sw.alpha -= 0.045 * dt;
+        if (sw.alpha <= 0 || sw.r >= sw.maxR) {
+          shockwaves.splice(i, 1);
+          continue;
+        }
+        ctx.save();
+        ctx.globalAlpha = sw.alpha;
+        ctx.strokeStyle = sw.color;
+        ctx.shadowColor = sw.color;
+        ctx.shadowBlur = 12;
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.arc(sw.x, sw.y, sw.r, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      updateHud();
         endGame(false);
         return;
       }
@@ -676,7 +720,28 @@
           shards.splice(i, 1);
           combo = 1;
           lightEnergy = Math.max(0, lightEnergy - 8);
-          updateHud();
+          // Draw expanding capture shockwaves
+      for (let i = shockwaves.length - 1; i >= 0; i--) {
+        const sw = shockwaves[i];
+        sw.r += 2.2 * dt;
+        sw.alpha -= 0.045 * dt;
+        if (sw.alpha <= 0 || sw.r >= sw.maxR) {
+          shockwaves.splice(i, 1);
+          continue;
+        }
+        ctx.save();
+        ctx.globalAlpha = sw.alpha;
+        ctx.strokeStyle = sw.color;
+        ctx.shadowColor = sw.color;
+        ctx.shadowBlur = 12;
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.arc(sw.x, sw.y, sw.r, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      updateHud();
           playTone(180, 0.12, 'sawtooth');
           if (lightEnergy <= 0) {
             endGame(false);
@@ -711,6 +776,27 @@
         ctx.globalAlpha = p.alpha;
         ctx.fillStyle = p.color;
         ctx.fillRect(p.x, p.y, 4, 4);
+        ctx.restore();
+      }
+
+      // Draw expanding capture shockwaves
+      for (let i = shockwaves.length - 1; i >= 0; i--) {
+        const sw = shockwaves[i];
+        sw.r += 2.2 * dt;
+        sw.alpha -= 0.045 * dt;
+        if (sw.alpha <= 0 || sw.r >= sw.maxR) {
+          shockwaves.splice(i, 1);
+          continue;
+        }
+        ctx.save();
+        ctx.globalAlpha = sw.alpha;
+        ctx.strokeStyle = sw.color;
+        ctx.shadowColor = sw.color;
+        ctx.shadowBlur = 12;
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.arc(sw.x, sw.y, sw.r, 0, Math.PI * 2);
+        ctx.stroke();
         ctx.restore();
       }
 
@@ -754,7 +840,28 @@
         score += 100 * combo;
         combo = Math.min(32, combo + 1);
         wave = 1 + Math.floor(score / 2500);
-        updateHud();
+        // Draw expanding capture shockwaves
+      for (let i = shockwaves.length - 1; i >= 0; i--) {
+        const sw = shockwaves[i];
+        sw.r += 2.2 * dt;
+        sw.alpha -= 0.045 * dt;
+        if (sw.alpha <= 0 || sw.r >= sw.maxR) {
+          shockwaves.splice(i, 1);
+          continue;
+        }
+        ctx.save();
+        ctx.globalAlpha = sw.alpha;
+        ctx.strokeStyle = sw.color;
+        ctx.shadowColor = sw.color;
+        ctx.shadowBlur = 12;
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.arc(sw.x, sw.y, sw.r, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      updateHud();
         playTone(440 + combo * 24, 0.07);
         setFeed(`+${100 * (combo - 1)} • COMBO x${combo}`);
         return;
