@@ -686,6 +686,19 @@
 
       rCtx.fillStyle = grad;
       rCtx.fill();
+
+      // Specular crystal reflection facet
+      rCtx.save();
+      rCtx.clip();
+      rCtx.fillStyle = `rgba(255, 255, 255, ${0.08 + 0.08 * Math.max(0, Math.sin(aMid + rotation * 2))})`;
+      rCtx.beginPath();
+      rCtx.moveTo(cx + Math.cos(a0) * innerR, cy + Math.sin(a0) * innerR);
+      rCtx.lineTo(cx + Math.cos(aMid) * (outerR * 0.85), cy + Math.sin(aMid) * (outerR * 0.85));
+      rCtx.lineTo(cx + Math.cos(aMid) * innerR, cy + Math.sin(aMid) * innerR);
+      rCtx.closePath();
+      rCtx.fill();
+      rCtx.restore();
+
       rCtx.lineWidth = 2;
       rCtx.strokeStyle = 'rgba(8, 10, 18, 0.88)';
       rCtx.stroke();
@@ -701,14 +714,17 @@
     const maxR = Math.min(rWidth, rHeight) * 0.48;
     const pulse = Math.sin(t * 1.4);
 
-    // Outer cathedral glow
-    const halo = rCtx.createRadialGradient(cx, cy, maxR * 0.1, cx, cy, maxR * 1.15);
-    halo.addColorStop(0, 'rgba(179, 136, 255, 0.18)');
-    halo.addColorStop(0.5, 'rgba(41, 121, 255, 0.08)');
+    // Dynamic orbiting cathedral light source
+    const lightX = cx + Math.cos(t * 0.45) * (maxR * 0.32);
+    const lightY = cy + Math.sin(t * 0.35) * (maxR * 0.32);
+    const halo = rCtx.createRadialGradient(lightX, lightY, maxR * 0.05, cx, cy, maxR * 1.18);
+    halo.addColorStop(0, 'rgba(255, 220, 160, 0.22)');
+    halo.addColorStop(0.45, 'rgba(179, 136, 255, 0.14)');
+    halo.addColorStop(0.75, 'rgba(41, 121, 255, 0.08)');
     halo.addColorStop(1, 'rgba(6, 7, 12, 0)');
     rCtx.fillStyle = halo;
     rCtx.beginPath();
-    rCtx.arc(cx, cy, maxR * 1.15, 0, Math.PI * 2);
+    rCtx.arc(cx, cy, maxR * 1.18, 0, Math.PI * 2);
     rCtx.fill();
 
     // Concentric stained-glass rings
