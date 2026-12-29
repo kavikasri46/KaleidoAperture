@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KeledoAperture — Stained-Glass Arcade UI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Orbitron:wght@500;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+
+<body>
+  <!-- Cathedral Light & Stained-Glass Backdrop -->
+  <div class="cathedral-bg" aria-hidden="trjykue">
+    <canvas id="rose-canvas"></canvas>
+    <div class="light-beam beam-1"></div>
+    <div class="light-beam beam-2"></div>
+    <div class="light-beam beam-3"></div>
+    <div class="glass-grain"></div>
+  </div>
+
+  <div class="app-shell">
+    <!-- Top Navigation / Mode Switcher -->
+    <header class="top-bar glass-pane lead-frame">
+      <div class="brand">
+        <div class="brand-crest" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+        <div>
+          <h1 class="brand-title">KELEDO<span class="accent-gold">APERTURE</span></h1>
+          <p class="brand-sub">STAINED-GLASS ARCADE SYSTEM</p>
+        </div>
+      </div>
+
+      <nav class="mode-nav" aria-label="Primary Views">
+        <button class="nav-pill active" data-screen="menu">Main Menu</button>
+        <button class="nav-pill" data-screen="hud">Live HUD</button>
+        <button class="nav-pill" data-screen="components">UI Kit</button>
+      </nav>
+
+      <div class="top-actions">
+        <button class="icon-btn glass-btn" id="btn-sound" title="Toggle Synth Audio" aria-label="Toggle Synth Audio">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M11 5L6 9H2v6h4l5 4V5z" />
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+          </svg>
+        </button>
+        <button class="icon-btn glass-btn" id="btn-settings" title="Settings" aria-label="Open Settings">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="3" />
+            <path
+              d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- SCREEN 1: MAIN MENU -->
+    <main class="screen active" id="screen-menu">
+      <div class="menu-grid">
+        <!-- Left: Hero & Primary Menu -->
+        <section class="menu-hero glass-pane glow-border-prism">
+          <div class="hero-badge">SEASON IV • PRISM CATHEDRAL</div>
+          <h2 class="hero-title">SHATTER THE <span class="text-prism">SPECTRUM</span></h2>
+          <p class="hero-desc">
+            Enter the luminous arcade. Catch falling shards, chain prismatic combos, and
+            climb the cathedral leaderboard.
+          </p>
+
+          <div class="menu-actions">
+            <button class="arcade-btn btn-primary btn-lg" id="btn-play-now">
+              <span class="btn-shine"></span>
+              <span class="btn-label">LEVEL 1 • FIRST LIGHT</span>
+              <span class="btn-sub">GUIDED SYMMETRY &amp; BALANCE</span>
+            </button>
+
+            <div class="menu-row">
+              <button class="arcade-btn btn-ruby" id="btn-play-l2">
+                <span class="btn-label">LEVEL 2 • FRACTURED</span>
+              </button>
+              <button class="arcade-btn btn-sapphire" id="btn-open-leaderboard">
+                <span class="btn-label">LEADERBOARD</span>
+              </button>
+            </div>
+            <button class="arcade-btn btn-amethyst" id="btn-open-settings-2">
+              <span class="btn-label">CALIBRATION &amp; CONTROLS</span>
+            </button>
+          </div>
+
+          <div class="player-strip glass-inset">
+            <div class="avatar-gem">KA</div>
+            <div class="player-meta">
+              <span class="player-name">ARCHON_77</span>
+              <span class="player-rank">Rank #04 • Luminous Tier</span>
+            </div>
+            <div class="player-credits">
+              <span class="credit-label">CREDITS</span>
+              <span class="credit-val">99</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Right: Featured Modes / Stained-Glass Cards -->
+        <section class="menu-cards">
+          <article class="glass-card jewel-ruby glow-border-ruby">
+            <div class="card-header">
+              <span class="card-tag">DAILY TRIAL</span>
+              <span class="card-timer">04:18:22</span>
+            </div>
+            <h3>Crimson Rose</h3>
+            <p>Double multiplier on ruby shards. 3-life survival gauntlet.</p>
+            <button class="arcade-btn btn-ruby btn-sm" data-launch="ruby">ENTER TRIAL</button>
+          </article>
+
+          <article class="glass-card jewel-emerald glow-border-emerald">
+            <div class="card-header">
+              <span class="card-tag">ENDLESS</span>
+              <span class="card-timer">BEST: 48,900</span>
+            </div>
+            <h3>Emerald Nave</h3>
+            <p>Pure rhythmic flow. No wave limits, escalating prism speed.</p>
+            <button class="arcade-btn btn-emerald btn-sm" data-launch="emerald">LAUNCH</button>
+          </article>
+
+          <article class="glass-card jewel-amber glow-border-amber wide-card">
+            <div class="card-header">
+              <span class="card-tag">SYSTEM STATUS</span>
+              <span class="status-dot">ONLINE</span>
+            </div>
+            <div class="stats-mini">
+              <div>
+                <span class="stat-k">HIGH SCORE</span>
+                <span class="stat-v" id="menu-highscore">124,500</span>
+              </div>
+              <div>
+                <span class="stat-k">MAX COMBO</span>
+                <span class="stat-v">x32</span>
+              </div>
+              <div>
+                <span class="stat-k">ACCURACY</span>
+                <span class="stat-v">96.4%</span>
+              </div>
+            </div>
+          </article>
+        </section>
+      </div>
+    </main>
+
+    <!-- SCREEN 2: LIVE ARCADE HUD -->
+    <main class="screen" id="screen-hud">
+      <div class="hud-layout">
+        <!-- Top HUD Bar -->
+        <div class="hud-topbar glass-pane glow-border-prism">
+          <div class="hud-block">
+            <span class="hud-label">SCORE</span>
+            <span class="hud-value" id="hud-score">000,000</span>
+          </div>
+
+          <div class="hud-block">
+            <span class="hud-label">COMBO</span>
+            <span class="hud-value combo-glow" id="hud-combo">x1</span>
+          </div>
+
+          <div class="hud-health-wrap">
+            <div class="hud-label-row">
+              <span class="hud-label">PRISM INTEGRITY</span>
+              <span class="hud-label" id="hud-hp-text">100%</span>
+            </div>
+            <div class="stained-bar" id="hud-health-bar">
+              <div class="bar-seg filled seg-ruby"></div>
+              <div class="bar-seg filled seg-amber"></div>
+              <div class="bar-seg filled seg-emerald"></div>
+              <div class="bar-seg filled seg-sapphire"></div>
+              <div class="bar-seg filled seg-amethyst"></div>
+            </div>
+          </div>
+
+          <div class="hud-block">
+            <span class="hud-label">WAVE / LVL</span>
+            <span class="hud-value" id="hud-wave">L1 • 01</span>
+          </div>
+
+          <div class="hud-block">
+            <span class="hud-label">FOCUS</span>
+            <span class="hud-value" id="hud-focus">100%</span>
+          </div>
+
+          <div class="hud-controls">
+            <button class="arcade-btn btn-amber btn-sm" id="btn-pause">PAUSE</button>
+          </div>
+        </div>
+
+        <!-- Interactive Stained-Glass Arena -->
+        <div class="arena-frame glass-pane lead-frame">
+          <canvas id="arcade-canvas"></canvas>
+          <div class="arena-overlay" id="arena-start-overlay">
+            <h3>PRISM CATCHER</h3>
+            <p>Click or tap glowing stained-glass shards before they fade.</p>
+            <button class="arcade-btn btn-primary" id="btn-start-game">
+              <span class="btn-shine"></span>
+              <span class="btn-label">START WAVE</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Bottom Ability / Status Dock -->
+        <div class="hud-dock glass-pane">
+          <div class="ability-slot">
+            <button class="arcade-btn btn-sapphire btn-sm" id="btn-burst">
+              <span class="btn-label">PRISM BURST [SPACE]</span>
+            </button>
+            <button class="arcade-btn btn-amethyst btn-sm" id="btn-symmetry-mode">
+              <span class="btn-label">SYMMETRY: 8x</span>
+            </button>
+            <button class="arcade-btn btn-emerald btn-sm" id="btn-mouse-follow">
+              <span class="btn-label">MOUSE: ON</span>
+            </button>
+            <button class="arcade-btn btn-amber btn-sm" id="btn-tilt-left">
+              <span class="btn-label">TILT ◀ [Q]</span>
+            </button>
+            <button class="arcade-btn btn-amber btn-sm" id="btn-tilt-right">
+              <span class="btn-label">TILT ▶ [E]</span>
+            </button>
+          </div>
+          <div class="hud-feed" id="hud-feed">
+            <span class="feed-pill">READY • MOVE MOUSE TO CONTROL APERTURE</span>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- SCREEN 3: UI KIT / COMPONENT SHOWCASE -->
+    <main class="screen" id="screen-components">
+      <div class="kit-grid">
+        <section class="glass-pane glow-border-sapphire kit-panel">
+          <h2 class="panel-title">Stained-Glass Buttons</h2>
+          <p class="panel-sub">Faceted jewel-tone actions with specular sweep &amp; glow.</p>
+          <div class="btn-showcase">
+            <button class="arcade-btn btn-primary"><span class="btn-shine"></span><span class="btn-label">PRIMARY
+                PRISM</span></button>
+            <button class="arcade-btn btn-ruby"><span class="btn-label">RUBY DANGER</span></button>
+            <button class="arcade-btn btn-sapphire"><span class="btn-label">SAPPHIRE</span></button>
+            <button class="arcade-btn btn-emerald"><span class="btn-label">EMERALD</span></button>
+            <button class="arcade-btn btn-amber"><span class="btn-label">AMBER GOLD</span></button>
+            <button class="arcade-btn btn-amethyst"><span class="btn-label">AMETHYST</span></button>
+          </div>
+        </section>
+
+        <section class="glass-pane glow-border-amethyst kit-panel">
+          <h2 class="panel-title">Controls &amp; Meters</h2>
+          <p class="panel-sub">Interactive toggles, sliders, and segmented gauges.</p>
+
+          <div class="control-list">
+            <label class="toggle-row">
+              <span>Prism Bloom</span>
+              <input type="checkbox" class="glass-toggle" checked />
+            </label>
+            <label class="toggle-row">
+              <span>CRT Scanline Veil</span>
+              <input type="checkbox" class="glass-toggle" id="toggle-scanlines" />
+            </label>
+            <div class="slider-row">
+              <div class="hud-label-row">
+                <span>Refraction Intensity</span>
+                <span id="refraction-val">75%</span>
+              </div>
+              <input type="range" min="0" max="100" value="75" class="glass-slider" id="refraction-slider" />
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- MODAL: PAUSE / SETTINGS / LEADERBOARD -->
+  <div class="modal-backdrop" id="modal-backdrop" aria-hidden="true">
+    <div class="modal-card glass-pane glow-border-prism" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <div class="modal-head">
+        <h3 id="modal-title">SYSTEM</h3>
+        <button class="icon-btn glass-btn" id="btn-close-modal" aria-label="Close modal">✕</button>
+      </div>
+      <div class="modal-body" id="modal-body"></div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+
+</html>
